@@ -1,6 +1,6 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-**bats-core/README.md Table Of Contents**
+**bats-core-forks/README.md Table Of Contents**
 
 - [Bats-core: Bash Automated Testing System](#bats-core-bash-automated-testing-system)
   - [Cloning](#cloning)
@@ -35,7 +35,7 @@
 # Bats-core: Bash Automated Testing System
 
 Bats is a [TAP](https://testanything.org/)-compliant testing framework for Bash
-3.2 or above.  It provides a simple way to verify that the UNIX programs you
+3.2 or above. It provides a simple way to verify that the UNIX programs you
 write behave as expected.
 
 A Bats test file is a Bash script with special syntax for defining test cases.
@@ -118,7 +118,7 @@ See `docs/CHANGELOG.md`.
 There was an initial [call for maintainers][call-maintain] for the original Bats repository, but write access to it could not be obtained. With development activity stalled, this fork allowed ongoing maintenance and forward progress for Bats.
 
 **Tuesday, September 19, 2017:** This was forked from [Bats][bats-orig] at
-commit [0360811].  It was created via `git clone --bare` and `git push --mirror`.
+commit [0360811]. It was created via `git clone --bare` and `git push --mirror`.
 
 As of **Thursday, April 29, 2021:** the original [Bats][bats-orig] has been
 archived by the owner and is now read-only.
