@@ -14,7 +14,7 @@ function set_color_variables
   then
     if [[ ! -v ESCAPE ]]
     then
-      declare -rg ESCAPE=""
+      declare -rg ESCAPE=$'\e'
     fi
     if [[ ! -v STOP_COLOR ]]
     then
@@ -77,9 +77,9 @@ function log_message
   if [[ 0 -eq ${#LOG_MESSAGE_COLOR_MAP[@]} ]]
   then
     declare -Ag LOG_MESSAGE_COLOR_MAP
-    LOG_MESSAGE_COLOR_MAP[ERROR]="${RED}ERROR:${STOP_COLOR}"
-    LOG_MESSAGE_COLOR_MAP[WARNING]="${YELLOW}WARNING:${STOP_COLOR}"
-    LOG_MESSAGE_COLOR_MAP[INFO]="${GREEN}INFO:${STOP_COLOR}"
+    LOG_MESSAGE_COLOR_MAP[ERROR]="${RED}ERROR${STOP_COLOR}:"
+    LOG_MESSAGE_COLOR_MAP[WARNING]="${YELLOW}WARNING${STOP_COLOR}:"
+    LOG_MESSAGE_COLOR_MAP[INFO]="${GREEN}INFO${STOP_COLOR}:"
   fi
 ################################################################################
 # NOTE: Want to replace the value of the HOME environment variable with the    #
