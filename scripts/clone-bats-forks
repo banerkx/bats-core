@@ -166,12 +166,13 @@ function usage
   cat << EOF
   Clones the bats-core repository fork and the bats-core libraries forks.
   into a specified directory.
-  Usage: ${SCRIPT} -d,--dir [directory] -h,--help
-  -d,--dir  Specifies the directory into which the bats-core forks will
-            be cloned. If the directory does not exist, it will be created.
-            Required.
-  -h,--help Prints this usage information and exits. Takes precedence over all
-            other options. Optional.
+  Usage: ${SCRIPT} -d,--dir [directory] -r,--repo-name [local repository name] -h,--help
+  -d,--dir       Specifies the directory into which the bats-core forks will
+                 be cloned. If the directory does not exist, it will be created.
+                 Required.
+  -r,--repo-name The local repository name. The default is [${DEFAULT_BATS_CORE}]. Optional.
+  -h,--help      Prints this usage information and exits. Takes precedence over all
+                 other options. Optional.
 EOF
   exit "${1}"
 }
@@ -193,7 +194,7 @@ function parse_command_line_options
 #       argument (for such an argument use "shift 2" instead of "shift 1" in   #
 #       the getopt while loop).                                                #
 ################################################################################
-  local long_options="dir:,help"
+  local long_options="dir:,repo-name:,help"
 
 ################################################################################
 # To get the short options that correspond to the long options, we basically   #
@@ -235,22 +236,26 @@ function parse_command_line_options
 ################################################################################
   eval set -- "${opts}"
 
+  declare -g REPO_NAME="${DEFAULT_BATS_CORE}"
   while [[ true ]]
   do
     case ${1} in
-      -d | --dir  ) declare -rg REPOS_DIR="${2}"
-                    shift 2;;
+      -d | --dir       ) declare -rg REPOS_DIR="${2}"
+                         shift 2;;
 
-      -h | --help ) usage 0;;
+      -r | --repo-name ) REPO_NAME="${2}"
+                         shift 2;;
+
+      -h | --help      ) usage 0;;
 
 ################################################################################
 # End of opts marker is "--".                                                  #
 ################################################################################
-      --          ) shift 1
-                    break;;
+      --               ) shift 1
+                         break;;
 
-      *           ) log_error "Unknown internal [getopt] error. Exiting." "${LINENO}"
-                    usage 1;;
+      *                ) log_error "Unknown internal [getopt] error. Exiting." "${LINENO}"
+                         usage 1;;
     esac
   done
 
@@ -275,14 +280,19 @@ function clone_bats_core_forks
     fi
   fi
 
-  local -r bats_core_fork_repo="${REPOS_DIR}/${BATS_CORE}"
+  local -r bats_core_fork_repo="${REPOS_DIR}/${REPO_NAME}"
+  if [[ -L "${bats_core_fork_repo}" ]]
+  then
+    log_error "The bats-core repository [${bats_core_fork_repo}] link already exists. Exiting."
+    exit 1
+  fi
   if [[ -d "${bats_core_fork_repo}" ]]
   then
-    log_error "The bats-core repository [${bats_core_fork_repo}] already exists. Exiting."
+    log_error "The bats-core repository [${bats_core_fork_repo}] directory already exists. Exiting."
     exit 1
   fi
 
-  git clone --recurse-submodule "${BATS_CORE_FORK_URL}" "${bats_core_fork_repo}"
+  git clone --recurse-submodule "${BATS_CORE_FORK_URL}" "${bats_core_fork_repo}" 2>&1 | sed "s@\(^Submodule '\)\(.*\)\('\)\( (.*for path \)\('\)\(.*\)\('$\)@Submodule [${GREEN}\2${STOP_COLOR}]\4[${GREEN}\2${STOP_COLOR}]@;s@\(^Submodule path '\)\(.*\)\('\)\(:.*$\)@Submodule path [${GREEN}\2${STOP_COLOR}]\4@"
   stat=${?}
   if [[ 0 -eq ${stat} ]]
   then
@@ -300,13 +310,19 @@ function clone_bats_core_forks
       default="$(git ls-remote --symref "$(git config --get remote.origin.url 2> /dev/null)" HEAD | gawk '/^ref:/ { sub("refs/heads/", "", $2); print $2 }')"
       if [[ -n "${default}" ]]
       then
-        git -c core.hooksPath=/dev/null switch "${default}" 2>&1 | sed "s/^/[${sub}] /"
+        git -c core.hooksPath=/dev/null switch "${default}" 2>&1 | sed "s/^/[${GREEN}${sub}${STOP_COLOR}] /"
+        stat=${PIPESTATUS[0]}
+        if [[ 0 -ne ${stat} ]]
+        then
+          log_warning "Could not switch to default branch [${default}] in sub-module [${bats_core_fork_repo}/${sub}]." "${LINENO}"
+        fi
       else
         log_warning "Failed to determine default branch for submodule [${bats_core_fork_repo}/${sub}]." "${LINENO}"
       fi
       popd > /dev/null
     done
     popd > /dev/null
+    echo ''
     log_info_no_stack "Cloned [${BATS_CORE_FORK_URL}] fork into [${bats_core_fork_repo}]."
     rm "${bats_core_fork_repo}"/.git/hooks/*.sample
     echo ''
@@ -320,13 +336,14 @@ function set_variables
 {
   declare -rg BATS_CORE_FORK_URL="http://github.com/banerkx/bats-core.git"
   local bats_core="$(basename "${BATS_CORE_FORK_URL}")"
-  declare -rg BATS_CORE=${bats_core%.git}
+  declare -rg DEFAULT_BATS_CORE=${bats_core%.git}
 }
 
 ################################################################################
 # "main"                                                                       #
 ################################################################################
 set_variables
+set_color_variables
 parse_command_line_options "${@}"
 clone_bats_core_forks
 
