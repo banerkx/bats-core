@@ -300,7 +300,7 @@ function clone_bats_core_forks
       default="$(git ls-remote --symref "$(git config --get remote.origin.url 2> /dev/null)" HEAD | gawk '/^ref:/ { sub("refs/heads/", "", $2); print $2 }')"
       if [[ -n "${default}" ]]
       then
-        git -c core.hooksPath=/dev/null switch "${default}" | sed "s/^/[${sub}] /"
+        git -c core.hooksPath=/dev/null switch "${default}" 2>&1 | sed "s/^/[${sub}] /"
       else
         log_warning "Failed to determine default branch for submodule [${bats_core_fork_repo}/${sub}]." "${LINENO}"
       fi
