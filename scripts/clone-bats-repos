@@ -106,7 +106,7 @@ function log_message
 # ${2} - line number (optional)
 function log_error
 {
-  log_message "${1}" ERROR "${2}"
+  log_message "${1}" ERROR "${2:-}"
   return 0
 }
 
@@ -114,7 +114,7 @@ function log_error
 # ${2} - line number (optional)
 function log_warning
 {
-  log_message "${1}" WARNING "${2}"
+  log_message "${1}" WARNING "${2:-}"
   return 0
 }
 
@@ -122,7 +122,7 @@ function log_warning
 # ${2} - line number (optional)
 function log_info
 {
-  log_message "${1}" INFO "${2}"
+  log_message "${1}" INFO "${2:-}"
   return 0
 }
 
@@ -130,7 +130,7 @@ function log_info
 # ${2} - line number (optional)
 function log_error_no_stack
 {
-  log_message "${1}" ERROR "${2}"
+  log_message "${1}" ERROR "${2:-}"
   return 0
 }
 
@@ -138,7 +138,7 @@ function log_error_no_stack
 # ${2} - line number (optional)
 function log_warning_no_stack
 {
-  log_message "${1}" WARNING "${2}"
+  log_message "${1}" WARNING "${2:-}"
   return 0
 }
 
@@ -146,7 +146,7 @@ function log_warning_no_stack
 # ${2} - line number (optional)
 function log_info_no_stack
 {
-  log_message "${1}" INFO "${2}"
+  log_message "${1}" INFO "${2:-}"
   return 0
 }
 
