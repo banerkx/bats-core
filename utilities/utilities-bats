@@ -271,14 +271,14 @@ function bats_lib_versions
 
   set_bats_lib_versions
   local lib=bash
-  echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]:-unknown}]"
+  echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]}]"
   lib=bats-core
-  echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]:-unknown}] branch: [${BATS_LIB_BRANCHES[${lib}]:-unknown}]"
+  echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]}] branch: [${BATS_LIB_BRANCHES[${lib}]}]"
 
   set_bats_libs
   for lib in ${BATS_LIBS}
   do
-    echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]:-unknown}] branch: [${BATS_LIB_BRANCHES[${lib}]:-unknown}]"
+    echo "# ${lib} Version = [${BATS_LIB_VERS[${lib}]}] branch: [${BATS_LIB_BRANCHES[${lib}]}]"
   done | sort
 
   if [[ ! -v GIT_BRANCH ]]
@@ -360,6 +360,23 @@ function bats_library_paths
 {
   set_bats_library_paths
   print_array BATS_LIB_PATHS
+  return 0
+}
+
+function bats_library_urls
+{
+  local -A bats_urls
+
+  bats_urls["bats-core"]="https://github.com/bats-core/bats-core"
+  bats_urls["bats-assert"]="https://github.com/bats-core/bats-assert"
+  bats_urls["bats-file"]="https://github.com/bats-core/bats-file"
+  bats_urls["bats-mock"]="https://github.com/jasonkarns/bats-mock"
+  bats_urls["bats-mock-grayhemp"]="https://github.com/grayhemp/bats-mock"
+# NOTE: bats_urls is actually used.
+# shellcheck disable=SC2034
+  bats_urls["bats-support"]="https://github.com/bats-core/bats-support"
+
+  print_array bats_urls
   return 0
 }
 
@@ -447,6 +464,20 @@ function assert_single_regex_match
     else
       assert_equal "${count}" 1
     fi
+  fi
+}
+
+################################################################################
+# Checks to see that the specified variable is not empty.                      #
+#                                                                              #
+# ${1} - variable to be checked for non-emptiness                              #
+# ${2} - variable description (to be used in possible error message)           #
+################################################################################
+function assert_non_empty
+{
+  if [[ 0 -eq ${#1} ]]
+  then
+    fail "ERROR: Expected ${2} to be non-empty."
   fi
 }
 
