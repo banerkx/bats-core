@@ -11,3 +11,5 @@ test/.bats/run-logs/
 /test2/
 report.xml
 report.log
+
+!.bats-core-forks.code-workspace
