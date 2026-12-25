@@ -238,7 +238,7 @@ function set_variables
 # The bats-core fork location. All BATS libraries are assumed to be submodules #
 # in ${BATS_FORKS}.                                                            #
 ################################################################################
-  declare -rg BATS_FORKS=${HOME}/git/bats-core
+  declare -rg BATS_FORKS="$(dirname "${PWD}")"
 
   declare -Ag BATS_FORK_SOURCE_URLS
   BATS_FORK_SOURCE_URLS[bats-core]="https://github.com/bats-core/bats-core"
@@ -275,12 +275,6 @@ function set_variables
       log_error "Could not fetch the most recent default branch [${BATS_FORK_DEFAULT_BRANCH[${key}]}] commit for repository [${BATS_FORK_SOURCE_URLS[${key}]}]." "${LINENO}"
     fi
   done
-
-################################################################################
-# Original BATS project (now set as read-only).                                #
-################################################################################
-##  BATS_FORK_SOURCE_URLS[bats]="https://github.com/sstephenson/bats"
-
   return 0
 }
 
