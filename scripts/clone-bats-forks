@@ -286,7 +286,28 @@ function clone_bats_core_forks
   stat=${?}
   if [[ 0 -eq ${stat} ]]
   then
-    log_info "Cloned [${BATS_CORE_FORK_URL}] fork into [${bats_core_fork_repo}]." "${LINENO}"
+    pushd "${PWD}" > /dev/null
+    cd "${bats_core_fork_repo}"
+    local default
+    local sub
+################################################################################
+# Switching to the default branch in each sub-module.                          #
+################################################################################
+    for sub in $(git submodule | gawk '{print $2}')
+    do
+      pushd "${PWD}" > /dev/null
+      cd "${bats_core_fork_repo}/${sub}"
+      default="$(git ls-remote --symref "$(git config --get remote.origin.url 2> /dev/null)" HEAD | gawk '/^ref:/ { sub("refs/heads/", "", $2); print $2 }')"
+      if [[ -n "${default}" ]]
+      then
+        git -c core.hooksPath=/dev/null switch "${default}" | sed "s/^/[${sub}] /"
+      else
+        log_warning "Failed to determine default branch for submodule [${bats_core_fork_repo}/${sub}]." "${LINENO}"
+      fi
+      popd > /dev/null
+    done
+    popd > /dev/null
+    log_info_no_stack "Cloned [${BATS_CORE_FORK_URL}] fork into [${bats_core_fork_repo}]."
     rm "${bats_core_fork_repo}"/.git/hooks/*.sample
     echo ''
   else
