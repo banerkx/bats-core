@@ -14,7 +14,7 @@ function set_color_variables
   then
     if [[ ! -v ESCAPE ]]
     then
-      declare -rg ESCAPE=""
+      declare -rg ESCAPE=$'\e'
     fi
     if [[ ! -v STOP_COLOR ]]
     then
@@ -77,9 +77,9 @@ function log_message
   if [[ 0 -eq ${#LOG_MESSAGE_COLOR_MAP[@]} ]]
   then
     declare -Ag LOG_MESSAGE_COLOR_MAP
-    LOG_MESSAGE_COLOR_MAP[ERROR]="${RED}ERROR:${STOP_COLOR}"
-    LOG_MESSAGE_COLOR_MAP[WARNING]="${YELLOW}WARNING:${STOP_COLOR}"
-    LOG_MESSAGE_COLOR_MAP[INFO]="${GREEN}INFO:${STOP_COLOR}"
+    LOG_MESSAGE_COLOR_MAP[ERROR]="${RED}ERROR${STOP_COLOR}:"
+    LOG_MESSAGE_COLOR_MAP[WARNING]="${YELLOW}WARNING${STOP_COLOR}:"
+    LOG_MESSAGE_COLOR_MAP[INFO]="${GREEN}INFO${STOP_COLOR}:"
   fi
 ################################################################################
 # NOTE: Want to replace the value of the HOME environment variable with the    #
@@ -120,8 +120,6 @@ function log_warning
 
 # ${1} - info message
 # ${2} - line number (optional)
-# NOTE: Left in for possible future use.
-# shellcheck disable=SC2317
 function log_info
 {
   log_message "${1}" INFO "${2}"
@@ -130,8 +128,6 @@ function log_info
 
 # ${1} - error message
 # ${2} - line number (optional)
-# NOTE: Left in for possible future use.
-# shellcheck disable=SC2317
 function log_error_no_stack
 {
   log_message "${1}" ERROR "${2}"
@@ -140,8 +136,6 @@ function log_error_no_stack
 
 # ${1} - warning message
 # ${2} - line number (optional)
-# NOTE: Left in for possible future use.
-# shellcheck disable=SC2317
 function log_warning_no_stack
 {
   log_message "${1}" WARNING "${2}"
@@ -238,7 +232,12 @@ function set_variables
 # The bats-core fork location. All BATS libraries are assumed to be submodules #
 # in ${BATS_FORKS}.                                                            #
 ################################################################################
-  declare -rg BATS_FORKS="$(dirname "${PWD}")"
+  declare -rg BATS_FORKS="$(git rev-parse --show-toplevel 2> /dev/null)"
+  if [[ -z "${BATS_FORKS}" ]]
+  then
+    log_error "Could not determine git repository root from current directory [${PWD}]. Exiting." "${LINENO}"
+    exit 1
+  fi
 
   declare -Ag BATS_FORK_SOURCE_URLS
   BATS_FORK_SOURCE_URLS[bats-core]="https://github.com/bats-core/bats-core"
